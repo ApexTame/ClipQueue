@@ -523,3 +523,45 @@ test('twitch clips use the official Twitch embed player and autoplay after durat
   // Autoplay countdown should appear after the clip duration + startup buffer
   await expect(page.locator('.up-next')).toContainText('Twitch SecondClip', { timeout: 5000 });
 });
+
+test('queue scrollbar appears when hovering the queue clips and hides when leaving', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.route('**/api/kick?clip=*', (route) => {
+    const id = new URL(route.request().url()).searchParams.get('clip');
+    return route.fulfill({
+      json: {
+        data: {
+          title: 'Clip ' + id,
+          channel: { username: 'Host' },
+          playback_url: 'https://clips.kick.com/test.mp4',
+        },
+      },
+    });
+  });
+
+  await page.goto('/queue');
+  const link = page.getByLabel('Clip or video link');
+
+  for (let i = 1; i <= 8; i++) {
+    await link.fill(`https://kick.com/host/clips/clip_${i}`);
+    await link.press('Enter');
+  }
+
+  const scrollbar = page.locator('.queue-scrollbar');
+  await expect(scrollbar).toBeAttached();
+
+  // Move pointer away from the queue panel (over the player)
+  await page.locator('.player').hover();
+  await expect(scrollbar).toHaveCSS('opacity', '0');
+
+  // Hover directly over a clip item (not the scrollbar track)
+  await page.getByTitle('Clip clip_1', { exact: true }).hover();
+  await expect(scrollbar).toHaveAttribute('data-hovering', '');
+  await expect(scrollbar).toHaveCSS('opacity', '1');
+
+  // Leaving the queue hides the scrollbar again
+  await page.locator('.player').hover();
+  await expect(scrollbar).toHaveCSS('opacity', '0');
+});

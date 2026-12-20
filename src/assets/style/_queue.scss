@@ -464,54 +464,59 @@
   gap: 14px;
 }
 
-.classic .clips {
-  grid-template-columns: 1fr;
-  gap: 4px;
-  margin-inline: -6px;
-  max-height: max(200px, 100dvh - 292px);
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+.queue-scroll {
+  position: relative;
+  min-width: 0;
 }
 
-@supports not selector(::-webkit-scrollbar) {
-  .classic .clips {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
+.queue-viewport {
+  width: 100%;
+  scrollbar-width: none;
 
-    &:hover,
-    &:focus-within {
-      scrollbar-color: var(--border-hover) transparent;
-    }
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
-.classic .clips::-webkit-scrollbar {
+.queue-scrollbar {
+  display: flex;
   width: 6px;
-  height: 6px;
-}
-
-.classic .clips::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.classic .clips::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.classic .clips::-webkit-scrollbar-thumb {
-  background: transparent;
+  margin: 4px 0;
   border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+
+  &[data-hovering],
+  &[data-scrolling] {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
-.classic .clips:hover::-webkit-scrollbar-thumb,
-.classic .clips:focus-within::-webkit-scrollbar-thumb {
+.queue-thumb {
+  width: 100%;
+  border-radius: 999px;
   background: var(--border-hover);
+  transition: background-color 140ms;
+
+  &:hover {
+    background: var(--subtle);
+  }
 }
 
-.classic .clips::-webkit-scrollbar-thumb:hover {
-  background: var(--subtle);
+.classic .queue-scroll {
+  margin-inline: -6px;
+}
+
+.classic .queue-viewport {
+  max-height: max(200px, 100dvh - 252px);
+  padding-right: 8px;
+}
+
+.classic .clips {
+  grid-template-columns: 1fr;
+  gap: 4px;
 }
 
 .clip {
@@ -669,31 +674,10 @@
   align-items: center;
 }
 
+.panel .queue-scroll,
 .panel .clips,
-.queue-empty,
-.queue-footer {
+.queue-empty {
   grid-column: 1 / -1;
-}
-
-.queue-footer {
-  display: flex;
-  justify-content: center;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.queue-footer a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--subtle);
-  transition: color 140ms;
-
-  &:hover {
-    color: var(--text);
-  }
 }
 
 .spotlight .submissions,
@@ -747,8 +731,9 @@
   .history {
     padding: 14px;
   }
-  .classic .clips {
+  .classic .queue-viewport {
     max-height: none;
+    padding-right: 0;
   }
   .classic .thumbnail {
     max-width: 165px;
