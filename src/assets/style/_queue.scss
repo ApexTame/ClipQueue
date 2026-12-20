@@ -468,7 +468,7 @@
   grid-template-columns: 1fr;
   gap: 4px;
   margin-inline: -6px;
-  max-height: max(200px, 100dvh - 252px);
+  max-height: max(200px, 100dvh - 292px);
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
@@ -670,8 +670,30 @@
 }
 
 .panel .clips,
-.queue-empty {
+.queue-empty,
+.queue-footer {
   grid-column: 1 / -1;
+}
+
+.queue-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.queue-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--subtle);
+  transition: color 140ms;
+
+  &:hover {
+    color: var(--text);
+  }
 }
 
 .spotlight .submissions,
