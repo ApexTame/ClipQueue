@@ -135,12 +135,16 @@ async function mountEmbed(
       },
       events: {
         onReady: ({ target }) => {
-          if (!signal.aborted && source.end) {
+          if (signal.aborted) return;
+
+          if (source.end) {
             target.loadVideoById({
               videoId: source.videoId,
               startSeconds: source.start,
               endSeconds: source.end,
             });
+          } else {
+            target.playVideo();
           }
         },
         onStateChange: (event) => {

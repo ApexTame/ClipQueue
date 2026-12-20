@@ -469,8 +469,49 @@
   gap: 4px;
   margin-inline: -6px;
   max-height: max(200px, 100dvh - 252px);
-  overflow: auto;
-  scrollbar-color: var(--border-hover) transparent;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .classic .clips {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &:hover,
+    &:focus-within {
+      scrollbar-color: var(--border-hover) transparent;
+    }
+  }
+}
+
+.classic .clips::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.classic .clips::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.classic .clips::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.classic .clips::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.classic .clips:hover::-webkit-scrollbar-thumb,
+.classic .clips:focus-within::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+}
+
+.classic .clips::-webkit-scrollbar-thumb:hover {
+  background: var(--subtle);
 }
 
 .clip {

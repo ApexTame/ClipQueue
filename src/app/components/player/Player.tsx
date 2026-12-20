@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, Play, RotateCw } from 'lucide-react';
-import { clipEmbed } from '~/api/Twitch/getClip';
 import { Platform } from '~/app/components/Platform';
 import { useMedia } from '~/composables/useMedia';
 import { useTheme } from '~/composables/useTheme';
@@ -13,11 +12,14 @@ import { mountPlayback } from './playback';
 
 function Countdown({ cancel }: { cancel: () => void }) {
   const next = useQueue((state) => state.queue[0]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => play(), 5000);
     return () => clearTimeout(timer);
   }, []);
+
   if (!next) return null;
+
   return (
     <div className="overlay">
       <button type="button" className="countdown" onClick={cancel} aria-label="Cancel autoplay">
@@ -41,6 +43,36 @@ function Countdown({ cancel }: { cancel: () => void }) {
   );
 }
 
+function FramePlayer({
+  source,
+  title,
+  ended,
+}: {
+  source: Extract<Source, { type: 'frame' }>;
+  title: string;
+  ended: () => void;
+}) {
+  const [loaded, setLoaded] = useState(false);
+
+  // Twitch clip iframes do not emit an ended event, so advance after the clip's duration.
+  useEffect(() => {
+    if (!loaded || !source.duration) return;
+
+    const timer = window.setTimeout(ended, (source.duration + 1.5) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [loaded, source.duration, ended]);
+
+  return (
+    <iframe
+      src={source.src}
+      title={title}
+      allow="autoplay; fullscreen"
+      allowFullScreen
+      onLoad={() => setLoaded(true)}
+    />
+  );
+}
+
 function Playback({
   source,
   ended,
@@ -51,18 +83,22 @@ function Playback({
   failed: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const container = ref.current!;
     const controller = new AbortController();
     const { signal } = controller;
+
     mountPlayback(container, source, ended, failed, signal).catch(() => {
       if (!signal.aborted) failed();
     });
+
     return () => {
       controller.abort();
       container.replaceChildren();
     };
   }, [source, ended, failed]);
+
   return (
     <div className="embed" data-vjs-player={source.type === 'video' ? '' : undefined} ref={ref} />
   );
@@ -75,34 +111,24 @@ function ActivePlayer({ clip }: { clip: Clip }) {
 
   useEffect(() => {
     if (!countdown) return;
+
     return useQueue.subscribe((state) => {
       if (!state.autoplay || !state.queue.length) setCountdown(false);
     });
   }, [countdown]);
 
   const failed = useCallback(() => setError(true), []);
+
   const ended = useCallback(() => {
     const state = useQueue.getState();
-    if (state.autoplay && state.queue.length && state.current?.key === clip.key) setCountdown(true);
+    if (state.autoplay && state.queue.length && state.current?.key === clip.key) {
+      setCountdown(true);
+    }
   }, [clip.key]);
 
   if (isPending || (!data && isFetching)) return <span>Loading clip…</span>;
 
-  const source: Source | undefined =
-    error && clip.provider === 'twitch-clip'
-      ? { type: 'frame', src: clipEmbed(clip.id) }
-      : data?.source;
-
-  if (source?.type === 'frame') {
-    return (
-      <iframe
-        src={source.src}
-        title={clip.title || clip.id}
-        allow="autoplay; fullscreen"
-        allowFullScreen
-      />
-    );
-  }
+  const source = data?.source;
 
   if (!source || error) {
     return (
@@ -129,7 +155,11 @@ function ActivePlayer({ clip }: { clip: Clip }) {
 
   return (
     <>
-      <Playback source={source} ended={ended} failed={failed} />
+      {source.type === 'frame' ? (
+        <FramePlayer source={source} title={clip.title || clip.id} ended={ended} />
+      ) : (
+        <Playback source={source} ended={ended} failed={failed} />
+      )}
       {countdown && <Countdown cancel={() => setCountdown(false)} />}
     </>
   );
@@ -166,14 +196,18 @@ export function Player() {
 export function PopupPlayer() {
   const [popup, setPopup] = useState<Window | null>(null);
   const [blocked, setBlocked] = useState(false);
+
   useTheme(popup?.document);
 
   useEffect(() => {
     if (!popup) return;
+
     const closed = () => setPopup(null);
     const close = () => popup.close();
+
     popup.addEventListener('pagehide', closed);
     window.addEventListener('pagehide', close);
+
     return () => {
       popup.removeEventListener('pagehide', closed);
       window.removeEventListener('pagehide', close);
@@ -187,10 +221,12 @@ export function PopupPlayer() {
       setBlocked(true);
       return;
     }
+
     win.document.title = 'Clip Queue — Player';
     document
       .querySelectorAll('style,link[rel=stylesheet]')
       .forEach((node) => win.document.head.append(node.cloneNode(true)));
+
     setPopup(win);
     setBlocked(false);
   }

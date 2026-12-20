@@ -16,11 +16,8 @@ const twitchVideo = details.extend({
 const twitchClip = details.extend({
   broadcaster: channel,
   thumbnailURL: z.string().nullish(),
-  videoQualities: z.array(z.object({ sourceURL: z.string().startsWith('https://') })).nullish(),
-  playbackAccessToken: z.object({ signature: z.string(), value: z.string() }).nullish(),
+  durationSeconds: z.number().positive().nullish(),
 });
 
 export const twitchVideoResponse = z.object({ data: z.object({ video: twitchVideo }) });
 export const twitchClipResponse = z.object({ data: z.object({ clip: twitchClip }) });
-
-export type TwitchClip = z.infer<typeof twitchClip>;

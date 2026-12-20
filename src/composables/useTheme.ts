@@ -33,9 +33,25 @@ export function accentStyle(hex: string, theme: Settings['theme']) {
   };
 }
 
+export function faviconHref(accent: string, open: boolean) {
+  const fill = /^#[\da-f]{6}$/i.test(accent) ? accent : '#9146ff';
+  const dot = open
+    ? '<circle cx="33" cy="32" r="6" fill="#53fc18" stroke="#090a0e" stroke-width="2"/>'
+    : '';
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="${fill}">` +
+    '<path d="M9 1h22l2 3H7zm-4 5h30l2 3H3z"/>' +
+    '<path fill-rule="evenodd" d="M2 11h36v17l-6 6h-6l-7 6v-6H2zm13 4v15l13-7.5z"/>' +
+    dot +
+    '</svg>';
+
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
 export function useTheme(target: Document | undefined) {
   const theme = useQueue((s) => s.settings.theme);
   const accent = useQueue((s) => s.settings.accent);
+  const open = useQueue((s) => s.open);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -46,5 +62,13 @@ export function useTheme(target: Document | undefined) {
     for (const [key, value] of Object.entries(accentStyle(accent, theme))) {
       root.style.setProperty(key, value);
     }
-  }, [target, theme, accent]);
+
+    let icon = target.querySelector<HTMLLinkElement>('link[rel=icon]');
+    if (!icon) {
+      icon = target.createElement('link');
+      icon.rel = 'icon';
+      target.head.append(icon);
+    }
+    icon.href = faviconHref(accent, open);
+  }, [target, theme, accent, open]);
 }

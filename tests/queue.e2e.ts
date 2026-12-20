@@ -277,18 +277,23 @@ test('accent previews stay local until saved and survive theme changes and reloa
   await expect(save).toHaveCSS('color', 'rgb(0, 0, 0)');
   await save.click();
   await expect(add).toHaveCSS('background-color', 'rgb(255, 204, 0)');
-  const selected = page.getByRole('button', { name: 'Closed' });
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /%23ffcc00/i);
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /%2353fc18/i);
+  const selected = page.getByRole('button', { name: 'Open', exact: true });
   await expect(selected).toHaveCSS('background-color', 'rgb(255, 204, 0)');
   await expect(selected).toHaveCSS('color', 'rgb(0, 0, 0)');
   await page.getByTitle('Light mode').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.reload();
   await expect(add).toHaveCSS('background-color', 'rgb(255, 204, 0)');
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /%23ffcc00/i);
   await settings.click();
   await expect(custom).toHaveValue('#ffcc00');
   await page.getByRole('radio', { name: 'Twitch purple' }).check();
   await save.click();
   await expect(add).toHaveCSS('background-color', purple);
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /%239146ff/i);
 });
 
 test('settings use a single focus border and keyboard-accessible select menus', async ({
@@ -473,4 +478,48 @@ test('moderation tab manages blocked users and watch history clearing', async ({
 
   await page.getByRole('link', { name: 'History' }).click();
   await expect(page.getByText('No clips watched yet')).toBeVisible();
+});
+
+test('twitch clips use the official Twitch embed player and autoplay after duration', async ({
+  page,
+}) => {
+  await page.route('https://gql.twitch.tv/gql', (route) => {
+    const body = JSON.parse(route.request().postData() ?? '{}');
+    const id = body?.variables?.id;
+    return route.fulfill({
+      json: {
+        data: {
+          clip: {
+            title: 'Twitch ' + id,
+            durationSeconds: 1,
+            broadcaster: { displayName: 'Host' },
+            game: { name: 'Just Chatting' },
+          },
+        },
+      },
+    });
+  });
+
+  await page.route('https://clips.twitch.tv/embed*', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }),
+  );
+
+  await page.goto('/queue');
+  const link = page.getByLabel('Clip or video link');
+  await link.fill('https://clips.twitch.tv/FirstClip');
+  await link.press('Enter');
+  await link.fill('https://clips.twitch.tv/SecondClip');
+  await link.press('Enter');
+
+  await page.getByRole('switch', { name: 'Autoplay' }).check();
+  await page.getByRole('button', { name: 'Start watching' }).click();
+
+  const frame = page.locator('.player iframe');
+  await expect(frame).toHaveAttribute(
+    'src',
+    /https:\/\/clips\.twitch\.tv\/embed\?clip=FirstClip&autoplay=true&muted=false&parent=localhost/,
+  );
+
+  // Autoplay countdown should appear after the clip duration + startup buffer
+  await expect(page.locator('.up-next')).toContainText('Twitch SecondClip', { timeout: 5000 });
 });

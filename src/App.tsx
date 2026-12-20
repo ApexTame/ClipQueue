@@ -20,8 +20,6 @@ export function App() {
   useChatConnections(channels);
 
   useEffect(() => {
-    const icon = document.querySelector<HTMLLinkElement>('link[rel=icon]');
-    if (icon) icon.href = open ? '/open.svg' : '/queue.svg';
     document.title = 'Clip Queue — ' + (open ? 'Open' : 'Closed');
   }, [open]);
 

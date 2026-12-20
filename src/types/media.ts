@@ -29,7 +29,7 @@ export type Details = {
 
 export type Source =
   | { type: 'video'; src: string; start: number }
-  | { type: 'frame'; src: string }
+  | { type: 'frame'; src: string; duration?: number }
   | { type: 'youtube'; videoId: string; start: number; end?: number }
   | { type: 'twitch'; videoId: string; start: number };
 

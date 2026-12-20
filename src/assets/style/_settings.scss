@@ -79,7 +79,6 @@
   min-height: 360px;
   padding: 16px 20px;
   overflow: auto;
-  scrollbar-color: var(--border-hover) transparent;
 }
 
 .settings-compact-body {
@@ -200,7 +199,6 @@
 .field textarea {
   resize: vertical;
   min-height: 92px;
-  scrollbar-color: var(--border-hover) transparent;
 }
 
 .channel-input {
