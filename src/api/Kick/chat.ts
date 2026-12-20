@@ -58,7 +58,9 @@ export async function kickChat(name: string, signal: AbortSignal): Promise<ChatS
             },
             moderator:
               sender.id === channel.user_id ||
-              !!sender.identity?.badges.some((b) => b.type === 'moderator'),
+              !!sender.identity?.badges.some(
+                (b) => b.type === 'moderator' || b.type === 'broadcaster',
+              ),
           });
           break;
         }

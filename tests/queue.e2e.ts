@@ -391,3 +391,86 @@ test('the player stays proportional on wide and short screens', async ({ page })
     expect(controls!.y + controls!.height).toBeLessThanOrEqual(height);
   }
 });
+
+test('moderation tab manages blocked users and watch history clearing', async ({ page }) => {
+  let socket!: WebSocketRoute;
+  await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, (ws) => {
+    ws.onMessage((text) => {
+      if (text !== 'JOIN #host') return;
+      socket = ws;
+      ws.send(':tmi.twitch.tv ROOMSTATE #host\r\n');
+    });
+  });
+
+  await page.route('**/api/kick?clip=*', (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          title: 'Moderated Clip',
+          channel: { username: 'Host' },
+          playback_url: 'https://clips.kick.com/test.mp4',
+        },
+      },
+    }),
+  );
+  await page.route('https://clips.kick.com/test.mp4', (route) => route.abort());
+
+  await page.goto('/queue');
+  const settings = page.getByTitle('Settings', { exact: true });
+  const dialog = page.getByRole('dialog');
+
+  // Connect Twitch chat and open submissions
+  await settings.click();
+  await dialog.getByLabel('Channel name').fill('host');
+  await dialog.getByLabel('Channel name').press('Enter');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Connected to Twitch · host')).toBeVisible();
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+
+  // Add a blocked user with extra whitespace and @ prefix via Settings -> Moderation
+  await settings.click();
+  await dialog.getByRole('button', { name: 'Moderation', exact: true }).click();
+  const blocked = dialog.getByLabel('Blocked users');
+  await blocked.fill('  @TrollUser  \n\ntrolluser\n');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  // Reopen Moderation and confirm blocked users list was trimmed and deduplicated
+  await settings.click();
+  await dialog.getByRole('button', { name: 'Moderation', exact: true }).click();
+  await expect(blocked).toHaveValue('TrollUser');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  // Blocked user's link is ignored; normal viewer's link is queued
+  socket.send(
+    '@display-name=TrollUser;id=m1 :trolluser!a PRIVMSG #host :https://kick.com/host/clips/clip_BLOCKED\r\n',
+  );
+  socket.send(
+    '@display-name=GoodViewer;id=m2 :goodviewer!a PRIVMSG #host :https://kick.com/host/clips/clip_OK\r\n',
+  );
+  const options = page.getByRole('button', { name: 'Queue options' });
+  await expect(options).toHaveText('1 clip');
+  await expect(page.getByTitle('Moderated Clip', { exact: true })).toBeVisible();
+
+  // Play the clip so it enters History, then test Clear history + Undo + Save in Moderation
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await settings.click();
+  await dialog.getByRole('button', { name: 'Moderation', exact: true }).click();
+  await expect(dialog.getByText(/1 clip in history/)).toBeVisible();
+
+  const clearBtn = dialog.getByRole('button', { name: 'Clear history' });
+  await expect(clearBtn).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await clearBtn.click();
+  await expect(dialog.getByText('Saving will clear history.')).toBeVisible();
+
+  // Undo restores the Clear history button
+  await dialog.getByRole('button', { name: 'Undo' }).click();
+  await expect(dialog.getByText('Saving will clear history.')).toHaveCount(0);
+
+  // Confirm Clear history + Save clears History and lets the clip be re-queued
+  await dialog.getByRole('button', { name: 'Clear history' }).click();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Settings saved and history cleared')).toBeVisible();
+
+  await page.getByRole('link', { name: 'History' }).click();
+  await expect(page.getByText('No clips watched yet')).toBeVisible();
+});

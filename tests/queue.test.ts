@@ -105,6 +105,23 @@ it('respects moderator roles, ignored chatters and provider restrictions', () =>
   message('!queueignore+ kick:viewer', true);
   message('!queueclose', true, kick);
   expect(state().open).toBe(true);
+  message('!queueignore- @kick:viewer', true);
+  message('!queueAUTOPLAY ON', true, kick);
+  expect(state().autoplay).toBe(true);
+  message('!queueautoplay off', true, kick);
+  expect(state().autoplay).toBe(false);
+  message('!queueLimit 3', true, kick);
+  expect(state().settings.limit).toBe(3);
+  message('!queuelimit OFF', true, kick);
+  expect(state().settings.limit).toBe(0);
+  message('check https://example.com and https://youtu.be/ScPX26pdQik', false, viewer);
+  expect(state().queue).toHaveLength(1);
+  message('!queuenext', true, kick);
+  expect(state().current?.id).toBe('ScPX26pdQik');
+  message('!queuepurgememory', false, viewer);
+  expect(state().history).toHaveLength(2);
+  message('!queuePURGEMEMORY', true, kick);
+  expect(state().history).toHaveLength(0);
 });
 
 it('handles Twitch IRC messages, deleted links and timeouts', () => {

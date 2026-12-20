@@ -1,4 +1,7 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it } from 'vitest';
+import kickHandler from '../api/kick';
+import mediaHandler from '../api/media';
 import { parseLink } from '~/api/parseLink';
 import { youtubeSegment } from '~/api/YouTube/getClip.server';
 
@@ -42,5 +45,34 @@ describe('provider links', () => {
       end: 39.7,
     });
     expect(() => youtubeSegment(html, 'different')).toThrow();
+  });
+
+  it('rejects invalid methods and identifiers on server handlers', async () => {
+    async function invoke(
+      handler: typeof kickHandler,
+      method: string,
+      url: string,
+    ): Promise<number> {
+      let status = 200;
+      const res = {
+        setHeader: () => {},
+        writeHead(code: number) {
+          status = code;
+          return this;
+        },
+        end: () => {},
+      };
+      await handler({ method, url } as IncomingMessage, res as unknown as ServerResponse);
+      return status;
+    }
+
+    expect(await invoke(kickHandler, 'GET', '/?clip=../evil')).toBe(400);
+    expect(await invoke(kickHandler, 'POST', '/?clip=clip_abc')).toBe(400);
+    expect(await invoke(kickHandler, 'POST', '/?channel=notanumber')).toBe(400);
+    expect(await invoke(mediaHandler, 'POST', '/?provider=youtube&id=UgytZKpehg-hEMBSn3F4')).toBe(
+      400,
+    );
+    expect(await invoke(mediaHandler, 'GET', '/?provider=youtube&id=short')).toBe(400);
+    expect(await invoke(mediaHandler, 'GET', '/?provider=kick&channel=a/b&id=12345678')).toBe(400);
   });
 });

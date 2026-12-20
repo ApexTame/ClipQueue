@@ -15,5 +15,6 @@ function subscribe(change: () => void) {
 }
 
 export function usePath() {
-  return useSyncExternalStore(subscribe, () => location.pathname);
+  const path = useSyncExternalStore(subscribe, () => location.pathname);
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
 }

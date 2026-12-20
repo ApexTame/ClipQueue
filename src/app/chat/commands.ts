@@ -34,14 +34,23 @@ export function receive(event: ChatEvent) {
 
   if (!text.startsWith(prefix)) {
     if (state.open) {
-      const link = text.match(/https?:\/\/[^\s<>]+/i)?.[0].replace(/[.,!?;)\]]+$/, '');
-      if (link) submit(link, user);
+      const links = text.match(/https?:\/\/[^\s<>]+/gi) ?? [];
+
+      for (const raw of links) {
+        const cleaned = raw.replace(/[.,!?;)\]]+$/, '');
+        if (parseLink(cleaned)) {
+          submit(cleaned, user);
+          break;
+        }
+      }
     }
     return;
   }
 
-  const [command, ...args] = text.slice(prefix.length).trim().split(/\s+/);
+  const [rawCommand = '', ...args] = text.slice(prefix.length).trim().split(/\s+/);
+  const command = rawCommand.toLowerCase();
   const arg = args[0] ?? '';
+  const lowerArg = arg.toLowerCase();
 
   if (command === 'remove') {
     const key = parseLink(arg)?.key;
@@ -71,25 +80,31 @@ export function receive(event: ChatEvent) {
       break;
 
     case 'autoplay':
-      if (['on', '1', 'true'].includes(arg)) setAutoplay(true);
-      if (['off', '0', 'false'].includes(arg)) setAutoplay(false);
+      if (['on', '1', 'true'].includes(lowerArg)) setAutoplay(true);
+      if (['off', '0', 'false'].includes(lowerArg)) setAutoplay(false);
       break;
 
     case 'limit':
-      if (arg === 'off' || /^\d{1,6}$/.test(arg)) updateSettings({ limit: Number(arg) || 0 });
+      if (lowerArg === 'off' || /^\d{1,6}$/.test(lowerArg)) {
+        updateSettings({ limit: Number(lowerArg) || 0 });
+      }
       break;
 
     case 'ignore+':
     case 'ignore-':
       if (arg) {
-        const names = ignored.filter((n) => n.toLowerCase() !== arg.toLowerCase());
-        if (command === 'ignore+') names.push(arg);
+        const cleaned = arg.replace(/^@/, '');
+        const names = ignored.filter((n) => n.toLowerCase() !== cleaned.toLowerCase());
+        if (command === 'ignore+') names.push(cleaned);
         updateSettings({ ignored: names });
       }
       break;
 
     case 'providers': {
-      const names = args.join(' ').split(/[,\s]+/);
+      const names = args
+        .join(' ')
+        .toLowerCase()
+        .split(/[,\s]+/);
       const enabled = providerIds.filter((p) => names.includes(p));
       if (enabled.length) updateSettings({ enabled });
       break;

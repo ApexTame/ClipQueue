@@ -59,7 +59,22 @@ export function Settings({ close, limitOnly = false }: { close: () => void; limi
     event.preventDefault();
     if (invalid) return;
 
-    updateSettings(changes);
+    const patch: Partial<Preferences> = { ...changes };
+
+    if (patch.ignored) {
+      const seen = new Set<string>();
+      patch.ignored = patch.ignored
+        .map((line) => line.trim().replace(/^@/, ''))
+        .filter((name) => {
+          if (!name) return false;
+          const lower = name.toLowerCase();
+          if (seen.has(lower)) return false;
+          seen.add(lower);
+          return true;
+        });
+    }
+
+    updateSettings(patch);
 
     if (clearHistory) {
       forget();
