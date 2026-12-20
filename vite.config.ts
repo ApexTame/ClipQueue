@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite';
-import kick from './api/kick.ts';
-import media from './api/media.ts';
+import kick from './api/kick.js';
+import media from './api/media.js';
 
 function registerMedia(server: ViteDevServer | PreviewServer) {
   server.middlewares.use('/api/kick', kick);

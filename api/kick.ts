@@ -1,5 +1,5 @@
-import { jsonHandler } from '../src/api/server.ts';
-import { getChatConnection, getClip } from '../src/api/Kick/server.ts';
+import { jsonHandler } from '../src/api/server.js';
+import { getChatConnection, getClip } from '../src/api/Kick/server.js';
 
 // Kick's web API does not grant arbitrary websites cross-origin access.
 export default jsonHandler((params, method) => {

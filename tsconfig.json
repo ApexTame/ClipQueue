@@ -10,7 +10,6 @@
     },
     "jsx": "react-jsx",
     "strict": true,
-    "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,

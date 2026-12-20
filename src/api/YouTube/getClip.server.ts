@@ -1,4 +1,4 @@
-import { meta, publicPage } from '../server.ts';
+import { meta, publicPage } from '../server.js';
 
 export function youtubeSegment(html: string, id: string) {
   const config = html.match(/"clipConfig":(\{[^{}]{1,500}\})/)?.[1];

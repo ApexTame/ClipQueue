@@ -1,6 +1,6 @@
-import { credentials, handshake, kickClipResponse } from '../../types/kick.ts';
-import { request } from '../http.ts';
-import { meta, publicPage } from '../server.ts';
+import { credentials, handshake, kickClipResponse } from '../../types/kick.js';
+import { request } from '../http.js';
+import { meta, publicPage } from '../server.js';
 
 export async function getClip(id: string) {
   const raw = await request('https://web.kick.com/api/v1/clips/' + id, AbortSignal.timeout(10000));

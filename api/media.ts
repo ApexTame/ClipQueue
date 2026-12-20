@@ -1,6 +1,6 @@
-import { jsonHandler } from '../src/api/server.ts';
-import { getClip } from '../src/api/YouTube/getClip.server.ts';
-import { getVideo } from '../src/api/Kick/server.ts';
+import { jsonHandler } from '../src/api/server.js';
+import { getClip } from '../src/api/YouTube/getClip.server.js';
+import { getVideo } from '../src/api/Kick/server.js';
 
 export default jsonHandler((params, method) => {
   if (method !== 'GET') return;
