@@ -390,6 +390,7 @@ test('the player stays proportional on wide and short screens', async ({ page })
   await expect(page.locator('.player')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   for (const [width, height, playerWidth] of [
     [1920, 1080, 1491],
+    [1920, 911, 1349],
     [1906, 911, 1349],
     [1280, 720, 879],
     [1024, 768, 614],
@@ -398,6 +399,11 @@ test('the player stays proportional on wide and short screens', async ({ page })
     await page.setViewportSize({ width, height });
     const frame = await page.locator('.player').boundingBox();
     expect(frame).not.toBeNull();
+    if (width > 960) {
+      expect(frame!.x).toBe(16);
+      const queue = await page.locator('.panel').boundingBox();
+      expect(queue!.x - frame!.x - frame!.width).toBeCloseTo(16);
+    }
     expect(Math.round(frame!.width)).toBe(playerWidth);
     expect(Math.abs(frame!.width - (frame!.height * 16) / 9)).toBeLessThan(1);
     const controls = await page.locator('.controls').boundingBox();

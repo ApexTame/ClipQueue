@@ -15,7 +15,7 @@
   grid-template-columns:
     minmax(0, var(--player-width))
     min(400px, (100% + var(--gutter)) * var(--queue-columns) / 24 - var(--gutter));
-  justify-content: center;
+  justify-content: start;
 }
 
 @media (max-width: 1400px) {
