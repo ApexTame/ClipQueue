@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useQueue } from '~/store/queue';
+import { initial, useQueue } from '~/store/queue';
 import type { Settings } from '~/types/queue';
 
 function luminance(hex: string) {
@@ -17,11 +17,16 @@ export function accentStyle(hex: string, theme: Settings['theme']) {
   // The higher contrast choice switches from white to black at this luminance.
   const darkInk = brightness > 0.179;
   const onDark =
-    brightness < 0.26 ? `color-mix(in srgb, ${hex}, white ${brightness < 0.08 ? 56 : 32}%)` : hex;
+    hex === initial.settings.accent
+      ? '#748ffc'
+      : brightness < 0.26
+        ? `color-mix(in srgb, ${hex}, white ${brightness < 0.08 ? 56 : 32}%)`
+        : hex;
   const onLight =
     brightness > 0.16 ? `color-mix(in srgb, ${hex}, black ${brightness > 0.45 ? 56 : 36}%)` : hex;
   const text = theme === 'dark' ? onDark : onLight;
-  const lowContrast = theme === 'dark' ? brightness < 0.1 : brightness > 0.3;
+  // Focus borders also need to stand out against the lighter dark-theme inputs.
+  const lowContrast = theme === 'dark' ? brightness < 0.16 : brightness > 0.3;
 
   return {
     '--accent-strong': hex,
@@ -34,9 +39,9 @@ export function accentStyle(hex: string, theme: Settings['theme']) {
 }
 
 export function faviconHref(accent: string, open: boolean) {
-  const fill = /^#[\da-f]{6}$/i.test(accent) ? accent : '#9146ff';
+  const fill = /^#[\da-f]{6}$/i.test(accent) ? accent : initial.settings.accent;
   const dot = open
-    ? '<circle cx="33" cy="32" r="6" fill="#53fc18" stroke="#090a0e" stroke-width="2"/>'
+    ? '<circle cx="33" cy="32" r="6" fill="#53fc18" stroke="#111214" stroke-width="2"/>'
     : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="${fill}">` +

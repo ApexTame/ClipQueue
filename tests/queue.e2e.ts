@@ -1,5 +1,8 @@
 import { test, expect, type WebSocketRoute } from '@playwright/test';
 
+const indigo = 'rgb(59, 91, 219)';
+const darkInput = 'rgb(36, 38, 42)';
+
 test('queue controls, history and settings survive navigation and reload', async ({ page }) => {
   await page.route('**/api/kick?clip=*', (route) => {
     const id = new URL(route.request().url()).searchParams.get('clip');
@@ -31,8 +34,9 @@ test('queue controls, history and settings survive navigation and reload', async
     await input.press('Enter');
   }
   const options = page.getByRole('button', { name: 'Queue options' });
-  await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(9, 10, 14, 0.93)');
-  await expect(page.locator('.add')).toHaveCSS('background-color', 'rgb(11, 13, 18)');
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(17, 18, 20)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 18, 20)');
+  await expect(page.locator('.add')).toHaveCSS('background-color', darkInput);
   await expect(options).toHaveText('0 clips');
   await add('https://kick.com/host/clips/clip_A');
   await expect(options).toHaveText('1 clip');
@@ -157,7 +161,7 @@ test('keyboard and narrow screens', async ({ page }) => {
   const channel = dialog.getByLabel('Channel name');
   await expect(dialog.getByRole('button', { name: 'Add', exact: true })).toHaveCSS(
     'background-color',
-    'rgb(145, 70, 255)',
+    indigo,
   );
   await channel.fill('long_channel_name_for_qa');
   await channel.press('Enter');
@@ -214,10 +218,10 @@ test('chat keeps running without a status strip while settings are edited', asyn
   const open = page.getByRole('button', { name: 'Open', exact: true });
   const closed = page.getByRole('button', { name: 'Closed' });
   await expect(open).toHaveAttribute('aria-pressed', 'true');
-  await expect(open).toHaveCSS('background-color', 'rgb(145, 70, 255)');
+  await expect(open).toHaveCSS('background-color', indigo);
   await closed.press('Space');
   await expect(closed).toHaveAttribute('aria-pressed', 'true');
-  await expect(closed).toHaveCSS('background-color', 'rgb(145, 70, 255)');
+  await expect(closed).toHaveCSS('background-color', 'rgb(44, 46, 51)');
   await open.click();
   await expect(open).toHaveAttribute('aria-pressed', 'true');
   expect(rooms).toHaveLength(1);
@@ -264,15 +268,19 @@ test('accent previews stay local until saved and survive theme changes and reloa
   const save = dialog.getByRole('button', { name: 'Save' });
   const custom = page.getByLabel('Custom accent color');
   const purple = 'rgb(145, 70, 255)';
-  await expect(add).toHaveCSS('background-color', purple);
+  await expect(add).toHaveCSS('background-color', indigo);
   await settings.click();
-  await expect(page.getByRole('radio', { name: 'Twitch purple' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Indigo' })).toBeChecked();
+  await expect(dialog.getByRole('button', { name: 'General' })).toHaveCSS(
+    'color',
+    'rgb(116, 143, 252)',
+  );
   await page.getByRole('radio', { name: 'Teal' }).check();
   await expect(save).toHaveCSS('background-color', 'rgb(19, 191, 166)');
-  await expect(add).toHaveCSS('background-color', purple);
+  await expect(add).toHaveCSS('background-color', indigo);
   await page.keyboard.press('Escape');
   await settings.click();
-  await expect(custom).toHaveValue('#9146ff');
+  await expect(custom).toHaveValue('#3b5bdb');
   await custom.fill('#ffcc00');
   await expect(save).toHaveCSS('color', 'rgb(0, 0, 0)');
   await save.click();
@@ -304,15 +312,15 @@ test('settings use a single focus border and keyboard-accessible select menus', 
   await settings.click();
   const dialog = page.getByRole('dialog');
   const prefix = dialog.getByLabel('Chat command prefix');
-  await expect(prefix).toHaveCSS('background-color', 'rgb(11, 13, 18)');
-  await expect(prefix).toHaveCSS('border-color', 'rgb(31, 34, 48)');
+  await expect(prefix).toHaveCSS('background-color', darkInput);
+  await expect(prefix).toHaveCSS('border-color', 'rgb(42, 44, 49)');
   await prefix.hover();
-  await expect(prefix).toHaveCSS('border-color', 'rgb(46, 51, 71)');
+  await expect(prefix).toHaveCSS('border-color', 'rgb(66, 69, 76)');
   await prefix.focus();
   await prefix.hover();
   await expect(prefix).toHaveCSS('outline-style', 'none');
   await expect(prefix).toHaveCSS('box-shadow', 'none');
-  await expect(prefix).toHaveCSS('border-color', 'rgb(145, 70, 255)');
+  await expect(prefix).toHaveCSS('border-color', 'rgb(116, 143, 252)');
   const platform = dialog.getByRole('combobox', { name: 'Chat platform' });
   await platform.press('Enter');
   await expect(page.getByRole('option', { name: 'Twitch' })).toBeVisible();

@@ -29,7 +29,8 @@ const tabs = [
 const standaloneSites = ['youtube', 'streamable'] as const;
 
 const accentPresets = [
-  ['Twitch purple', initial.settings.accent],
+  ['Indigo', initial.settings.accent],
+  ['Twitch purple', '#9146ff'],
   ['Blue', '#3984ff'],
   ['Teal', '#13bfa6'],
   ['Green', '#68c73d'],

@@ -434,6 +434,20 @@
   width: 62px;
 }
 
+:root[data-theme='dark'] .submissions .segmented {
+  background: var(--segment-track);
+  border-color: transparent;
+
+  button[aria-pressed='false']:hover {
+    background: var(--surface-elevated);
+  }
+
+  button:first-child[aria-pressed='true'] {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
 .queue-empty,
 .history-empty {
   color: var(--muted);

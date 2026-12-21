@@ -8,7 +8,7 @@ export const initial: State = {
   settings: {
     channels: [],
     theme: 'dark',
-    accent: '#9146ff',
+    accent: '#3b5bdb',
     prefix: '!queue',
     ignored: [
       'streamlabs',

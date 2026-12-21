@@ -1,21 +1,23 @@
 :root {
   color-scheme: dark;
-  --background: #090a0e;
-  --surface: #0f1117;
-  --surface-elevated: #12141c;
-  --surface-hover: #181b25;
-  --header-bg: #090a0eed;
-  --input-bg: #0b0d12;
-  --border: #1f2230;
-  --border-hover: #2e3347;
-  --text: #f3f4f8;
-  --muted: #9ca1b3;
-  --subtle: #6d7387;
-  --metadata: #85868c;
+  --background: #111214;
+  --surface: #17181b;
+  --surface-elevated: #1d1e22;
+  --surface-hover: #2c2e33;
+  --header-bg: var(--background);
+  --input-bg: #24262a;
+  --segment-track: #0c0d0f;
+  --border: #2a2c31;
+  --border-hover: #42454c;
+  --text: #d4d5d8;
+  --muted: #acafb6;
+  --subtle: #93969e;
+  --metadata: #999ca4;
+  --glow-primary: transparent;
   --shadow-popover: 0 12px 32px #00000080;
   --control-radius: 8px;
   --panel-radius: 10px;
-  --backdrop: rgb(6 7 12 / 74%);
+  --backdrop: rgb(0 0 0 / 65%);
   --twitch: #9146ff;
   --kick: #53fc18;
   --youtube: #ff0033;
@@ -40,6 +42,7 @@
   --muted: #585d70;
   --subtle: #82889c;
   --metadata: #53545a;
+  --glow-primary: color-mix(in srgb, var(--accent-strong) 15%, transparent);
   --shadow-popover: 0 10px 28px #1517221f;
   --backdrop: rgb(21 23 34 / 36%);
   --success: #107651;
@@ -49,5 +52,4 @@
 :root,
 .settings {
   --accent-hover: color-mix(in srgb, var(--accent), var(--text) 22%);
-  --glow-primary: color-mix(in srgb, var(--accent-strong) 15%, transparent);
 }
